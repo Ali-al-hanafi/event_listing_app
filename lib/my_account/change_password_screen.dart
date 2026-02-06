@@ -1,0 +1,129 @@
+import 'package:event_listing/widgets/buttons.dart';
+import 'package:event_listing/widgets/input_field.dart';
+import 'package:flutter/material.dart';
+
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({super.key});
+  static const String title = "/changePassword";
+  @override
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+  final TextEditingController _oldPasswordController = TextEditingController();
+  final TextEditingController _newPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _oldPasswordController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Change Password"),
+        centerTitle: true,
+        leading: IconButton(
+          onPressed: () {},
+          icon: Icon(Icons.arrow_back_ios_new),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: 40),
+              InputField(
+                controller: _oldPasswordController,
+                labelText: "Old Password",
+                keyboardType: TextInputType.visiblePassword,
+                obscureText: true,
+                filled: false,
+                disabledBorderColor: Colors.black54,
+                enabledBorderColor: Colors.blueGrey,
+                borderColor: Colors.black45,
+                inputTextColor: Colors.black,
+                labelTextColor: Colors.black,
+                focusedBorderColor: Colors.deepPurple,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return "Password cannot be empty";
+                  } else {
+                    return null;
+                  }
+                },
+              ),
+              SizedBox(height: 20),
+              InputField(
+                controller: _newPasswordController,
+                labelText: "New Password",
+                keyboardType: TextInputType.visiblePassword,
+                obscureText: true,
+                filled: false,
+                disabledBorderColor: Colors.black54,
+                enabledBorderColor: Colors.blueGrey,
+                borderColor: Colors.black45,
+                inputTextColor: Colors.black,
+                labelTextColor: Colors.black,
+                focusedBorderColor: Colors.deepPurple,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return "Password cannot be empty";
+                  } else if (value.trim().length < 6) {
+                    return "Minimum length of password should be 6";
+                  } else if (!RegExp(r'[A-Z]').hasMatch(value) ||
+                      !RegExp(r'[a-z]').hasMatch(value) ||
+                      !RegExp(r'[0-9]').hasMatch(value) ||
+                      !RegExp(r'[@#!%&*?]').hasMatch(value)) {
+                    return "Password should contain upper and lower case letters as well as numbers and special characters";
+                  } else {
+                    return null;
+                  }
+                },
+              ),
+              SizedBox(height: 20),
+              InputField(
+                controller: _confirmPasswordController,
+                labelText: "Confirm New Password",
+                keyboardType: TextInputType.visiblePassword,
+                obscureText: true,
+                filled: false,
+                disabledBorderColor: Colors.black54,
+                enabledBorderColor: Colors.blueGrey,
+                borderColor: Colors.black45,
+                inputTextColor: Colors.black,
+                labelTextColor: Colors.black,
+                focusedBorderColor: Colors.deepPurple,
+                validator: (value) {
+                  if (value != _newPasswordController.text) {
+                    return "Passwords do not match";
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 50),
+              CustomButton(
+                onPressed: () {},
+                text: "Update Password",
+                backgroundColor: Colors.deepPurple,
+                borderRadius: 30,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
