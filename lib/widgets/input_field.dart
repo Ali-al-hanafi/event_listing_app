@@ -21,19 +21,25 @@ class InputField extends StatelessWidget {
     this.fillColor = Colors.white12,
     this.filled = true,
     this.obscureText = false,
+
+    this.maxLines,
+    this.minLines,
     this.spellCheckConfiguration,
   });
 
   final String labelText;
+  final int? maxLines;
+  final int? minLines;
   final bool enabled;
   final bool filled;
+  final bool obscureText;
+
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final TextInputType? keyboardType;
-  final bool obscureText;
   final Color? labelTextColor;
   final Color? inputTextColor;
   final Color? borderColor;
@@ -48,7 +54,7 @@ class InputField extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     double inputFieldWidth = size.width * 0.8;
-
+    final bool isMultiline = (maxLines ?? 1) > 1;
     return SizedBox(
       width: inputFieldWidth,
       child: TextFormField(
@@ -57,7 +63,7 @@ class InputField extends StatelessWidget {
         onChanged: onChanged,
         validator: validator,
         keyboardType: keyboardType,
-        obscureText: obscureText,
+        obscureText: obscureText && !isMultiline,
         style: TextStyle(color: inputTextColor),
         autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: InputDecoration(
@@ -89,7 +95,10 @@ class InputField extends StatelessWidget {
           contentPadding: EdgeInsets.all(15.0),
           fillColor: filled ? fillColor : null,
           filled: filled,
+          alignLabelWithHint: isMultiline,
         ),
+        maxLines: obscureText ? 1 : maxLines,
+        minLines: obscureText ? 1 : minLines,
       ),
     );
   }

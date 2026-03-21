@@ -96,7 +96,11 @@ class Post extends StatelessWidget {
 
                   Column(
                     children: [
-                      const Icon(Icons.event_seat, size: 28),
+                      const Icon(
+                        Icons.event_seat_outlined,
+                        color: Colors.deepPurple,
+                        size: 28,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         numberOfSeats.toString(),

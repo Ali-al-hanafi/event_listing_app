@@ -41,7 +41,7 @@ class CustomDropDown extends StatelessWidget {
         labelStyle: TextStyle(color: Colors.black),
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       ),
-      initialValue: initialValue, // default selected value
+      initialValue: initialValue,
       items: dropDownItems,
       onChanged: onChanged,
       validator: validator,
