@@ -16,15 +16,15 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-final mapBoxApiKey = '';
+final mapBoxApiKey = 'Your Token';
 final String url =
     "https://images.unsplash.com/photo-1771600093613-75193793d0c8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwzfHx8ZW58MHx8fHx8";
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await Supabase.initialize(
-    url: 'https://zwdfkuxmhwrmmqqvjfjl.supabase.co',
-    anonKey: 'sb_publishable_sXrC-73fLFwDf61uMeaJOA_95A4I05F',
+    url: 'Your Url',
+    anonKey: 'Your Key',
   );
   runApp(ProviderScope(child: const MyApp()));
 }
