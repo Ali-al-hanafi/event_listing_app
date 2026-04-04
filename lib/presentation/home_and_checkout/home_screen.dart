@@ -80,7 +80,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
         ),
         actions: _selectedIndex != 2
-            ? [CircleAvatar(backgroundImage: NetworkImage(user.photoURL ?? ""))]
+            ? [
+                Consumer(
+                  builder: (context, ref, child) {
+                    final user = ref.watch(currentUserProvider);
+                    return CircleAvatar(
+                      backgroundImage: user?.photoURL != null
+                          ? NetworkImage(user!.photoURL!)
+                          : null,
+                      child: user?.photoURL == null ? Icon(Icons.person) : null,
+                    );
+                  },
+                ),
+              ]
             : null,
         backgroundColor: Colors.deepPurple,
       ),

@@ -24,6 +24,25 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+    ref.listen(updatePasswordControllerProvider, (previous, next) {
+      next.whenOrNull(
+        error: (e, st) {
+          AwesomeDialog(
+            context: context,
+            title: "Error",
+            desc: "An error occurred while updating the password. $e",
+            dialogType: DialogType.error,
+            btnOkOnPress: () {},
+            btnOkColor: Colors.red,
+          ).show();
+        },
+      );
+    });
+  }
+
+  @override
   void dispose() {
     _oldPasswordController.dispose();
     _newPasswordController.dispose();
@@ -122,52 +141,113 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 },
               ),
               SizedBox(height: 50),
-              CustomButton(
-                onPressed: () async {
-                  if (_formKey.currentState!.validate()) {
-                    try {
-                      final isSuccess = await ref
-                          .read(passwordUpdateProvider)
-                          .execute(
-                            _newPasswordController.text.trim(),
-                            _oldPasswordController.text.trim(),
-                          );
-                      if (isSuccess) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              "Password updated successfully",
-                              style: TextStyle(color: Colors.white),
-                            ),
-                            backgroundColor: Colors.deepPurpleAccent,
-                          ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              "Failed to update password",
-                              style: TextStyle(color: Colors.white),
-                            ),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                      }
-                    } catch (e) {
-                      AwesomeDialog(
-                        context: context,
-                        title: "Error",
-                        desc: "An error occurred while updating the password.",
-                        dialogType: DialogType.error,
-                        btnOkOnPress: () {},
-                        btnOkColor: Colors.red,
-                      ).show();
-                    }
-                  }
+              Consumer(
+                builder: (context, ref, child) {
+                  final state = ref.watch(updatePasswordControllerProvider);
+                  return state.when(
+                    data: (data) {
+                      return CustomButton(
+                        onPressed: () async {
+                          if (_formKey.currentState!.validate()) {
+                            try {
+                              final isSuccess = await ref
+                                  .read(passwordUpdateProvider)
+                                  .execute(
+                                    _newPasswordController.text.trim(),
+                                    _oldPasswordController.text.trim(),
+                                  );
+                              if (isSuccess) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Password updated successfully",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                    backgroundColor: Colors.deepPurpleAccent,
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Failed to update password",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              AwesomeDialog(
+                                context: context,
+                                title: "Error",
+                                desc:
+                                    "An error occurred while updating the password.",
+                                dialogType: DialogType.error,
+                                btnOkOnPress: () {},
+                                btnOkColor: Colors.red,
+                              ).show();
+                            }
+                          }
+                        },
+                        text: "Update Password",
+                        backgroundColor: Colors.deepPurple,
+                        borderRadius: 30,
+                      );
+                    },
+                    error: (e, st) {
+                      return CustomButton(
+                        onPressed: () async {
+                          if (_formKey.currentState!.validate()) {
+                            try {
+                              final isSuccess = await ref
+                                  .read(passwordUpdateProvider)
+                                  .execute(
+                                    _newPasswordController.text.trim(),
+                                    _oldPasswordController.text.trim(),
+                                  );
+                              if (isSuccess) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Password updated successfully",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                    backgroundColor: Colors.deepPurpleAccent,
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Failed to update password",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              AwesomeDialog(
+                                context: context,
+                                title: "Error",
+                                desc:
+                                    "An error occurred while updating the password.",
+                                dialogType: DialogType.error,
+                                btnOkOnPress: () {},
+                                btnOkColor: Colors.red,
+                              ).show();
+                            }
+                          }
+                        },
+                        text: "Update Password",
+                        backgroundColor: Colors.deepPurple,
+                        borderRadius: 30,
+                      );
+                    },
+                    loading: () => const LinearProgressIndicator(),
+                  );
                 },
-                text: "Update Password",
-                backgroundColor: Colors.deepPurple,
-                borderRadius: 30,
               ),
             ],
           ),

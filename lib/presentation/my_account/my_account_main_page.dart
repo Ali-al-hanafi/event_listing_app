@@ -1,3 +1,4 @@
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:event_listing/presentation/login_and_signup/auth_controller.dart';
 import 'package:event_listing/presentation/login_and_signup/auth_gate.dart';
 import 'package:event_listing/presentation/my_account/account_options_model.dart';
@@ -60,8 +61,16 @@ class MyAccountMainPage extends ConsumerWidget {
                       )
                     : ListTile(
                         minTileHeight: size.height * 0.1,
-                        leading: CircleAvatar(
-                          backgroundImage: NetworkImage(user.photoURL!),
+                        leading: Consumer(
+                          builder: (context, ref, child) {
+                            final user = ref.watch(currentUserProvider);
+                            return CircleAvatar(
+                              backgroundImage: NetworkImage(user!.photoURL!),
+                              child: user.photoURL == null
+                                  ? Icon(Icons.person)
+                                  : null,
+                            );
+                          },
                         ),
                         title: Text(user.displayName!),
                         subtitle: Text(user.email!),
@@ -110,6 +119,16 @@ class MyAccountMainPage extends ConsumerWidget {
                         if (item.path!.trim().isNotEmpty) {
                           context.push(item.path!);
                         }
+                      } else {
+                        AwesomeDialog(
+                          context: context,
+                          dialogType: DialogType.info,
+                          animType: AnimType.bottomSlide,
+                          title: "Coming Soon",
+                          desc: "This feature is under development.",
+                          btnOkOnPress: () {},
+                          btnOkColor: Colors.deepPurple,
+                        ).show();
                       }
                     }
                   },

@@ -24,26 +24,15 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
 
   late final _nameController = TextEditingController();
   late final _emailController = TextEditingController();
+  late final _currentUser;
 
   File? _profilePic;
   @override
   void initState() {
     super.initState();
-    final currentUser = ref.read(currentUserProvider);
-    _nameController.text = currentUser!.displayName ?? "";
-    _emailController.text = currentUser.email ?? "";
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+    _currentUser = ref.read(currentUserProvider);
+    _nameController.text = _currentUser!.displayName ?? "";
+    _emailController.text = _currentUser.email ?? "";
     ref.listen(profileImagePickerProvider, (previous, next) {
       next.whenOrNull(
         error: (error, stackTrace) {
@@ -59,6 +48,33 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
         },
       );
     });
+
+    ref.listen(updateUserDetailsProvider, (previous, next) {
+      next.whenOrNull(
+        error: (error, stackTrace) {
+          AwesomeDialog(
+            context: context,
+            btnOkColor: Colors.red,
+            dialogType: DialogType.error,
+            title: "Update Failed",
+            desc: "An error occurred while updating your profile. $error.",
+            btnOkOnPress: () {},
+          ).show();
+        },
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Personal Info"),
@@ -82,8 +98,9 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                     final state = ref.watch(profileImagePickerProvider);
                     return state.when(
                       data: (val) {
+                        _profilePic = val;
                         return Container(
-                          decoration: _profilePic != null
+                          decoration: val != null
                               ? BoxDecoration(
                                   border: Border.all(
                                     color: Colors.deepPurple,
@@ -91,7 +108,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                                   ),
                                   shape: BoxShape.circle,
                                   image: DecorationImage(
-                                    image: FileImage(_profilePic!),
+                                    image: FileImage(val),
                                     fit: BoxFit.cover,
                                   ),
                                 )
@@ -99,7 +116,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                           child: Center(
                             child: IconButton.outlined(
                               onPressed: () async {
-                                _profilePic = await ref
+                                await ref
                                     .read(profileImagePickerProvider.notifier)
                                     .pickProfileImage();
                               },
@@ -112,15 +129,8 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                         return Container(
                           height: 200,
                           width: 150,
-                          decoration: _profilePic != null
-                              ? BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: FileImage(_profilePic!),
-                                    fit: BoxFit.cover,
-                                  ),
-                                )
-                              : null,
+                          decoration: BoxDecoration(shape: BoxShape.circle),
+
                           child: Center(
                             child: IconButton.outlined(
                               onPressed: () async {
@@ -197,47 +207,127 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               const SizedBox(height: 20),
 
               const SizedBox(height: 80),
-              CustomButton(
-                onPressed: () async {
-                  try {
-                    if (_formKey.currentState!.validate()) {
-                      final url = await ref
-                          .read(imagePickerServiceProviders)
-                          .uploadProfileImage(_profilePic!);
-                      final isSuccess = await ref
-                          .read(userUpdateProvider)
-                          .execute(
-                            _nameController.text.trim(),
-                            url,
-                            _emailController.text.trim(),
-                          );
-                      if (isSuccess) {
-                        AwesomeDialog(
-                          context: context,
-                          dialogType: DialogType.success,
-                          title: "Profile Updated",
-                          desc: "Your profile has been updated successfully.",
-                          btnOkColor: Colors.green,
-                          btnOkOnPress: () {},
-                        ).show();
-                      }
-                    }
-                  } catch (e) {
-                    AwesomeDialog(
-                      context: context,
-                      dialogType: DialogType.error,
-                      title: "Update Failed",
-                      desc:
-                          "An error occurred while updating your profile. Please try again.",
-                      btnOkColor: Colors.redAccent,
-                      btnOkOnPress: () {},
-                    ).show();
-                  }
+              Consumer(
+                builder: (context, ref, child) {
+                  final isUpdating = ref.watch(updateUserDetailsProvider);
+                  return isUpdating.when(
+                    data: (value) {
+                      return CustomButton(
+                        onPressed: () async {
+                          try {
+                            if (_formKey.currentState!.validate()) {
+                              final url = await ref
+                                  .read(imagePickerServiceProviders)
+                                  .uploadProfileImage(_profilePic!);
+                              final isSuccess = await ref
+                                  .read(updateUserDetailsProvider.notifier)
+                                  .execute(
+                                    _nameController.text.trim(),
+                                    _emailController.text.trim(),
+                                    url,
+                                  );
+                              if (isSuccess &&
+                                  _emailController.text.trim() !=
+                                      _currentUser.email) {
+                                AwesomeDialog(
+                                  context: context,
+                                  dialogType: DialogType.success,
+                                  title: "Profile Updated",
+                                  desc:
+                                      "Your profile update is in progress. Please verify your new email address to continue using all features.",
+                                  btnOkColor: Colors.green,
+                                  btnOkOnPress: () {},
+                                ).show();
+                              } else if (isSuccess) {
+                                AwesomeDialog(
+                                  context: context,
+                                  dialogType: DialogType.success,
+                                  title: "Profile Updated",
+                                  desc:
+                                      "Your profile has been updated successfully.",
+                                  btnOkColor: Colors.green,
+                                  btnOkOnPress: () {},
+                                ).show();
+                              }
+                            }
+                          } catch (e) {
+                            AwesomeDialog(
+                              context: context,
+                              dialogType: DialogType.error,
+                              title: "Update Failed",
+                              desc:
+                                  "An error occurred while updating your profile. Please try again. ${e.toString()}",
+                              btnOkColor: Colors.redAccent,
+                              btnOkOnPress: () {},
+                            ).show();
+                          }
+                        },
+                        backgroundColor: Colors.deepPurple,
+                        text: "Save",
+                        borderRadius: 30,
+                        textColor: Colors.white,
+                      );
+                    },
+                    error: (e, st) {
+                      return CustomButton(
+                        onPressed: () async {
+                          try {
+                            if (_formKey.currentState!.validate()) {
+                              final url = await ref
+                                  .read(imagePickerServiceProviders)
+                                  .uploadProfileImage(_profilePic!);
+                              final isSuccess = await ref
+                                  .read(updateUserDetailsProvider.notifier)
+                                  .execute(
+                                    _nameController.text.trim(),
+                                    _emailController.text.trim(),
+                                    url,
+                                  );
+                              if (isSuccess &&
+                                  _emailController.text.trim() !=
+                                      _currentUser.email) {
+                                AwesomeDialog(
+                                  context: context,
+                                  dialogType: DialogType.success,
+                                  title: "Profile Updated",
+                                  desc:
+                                      "Your profile update is in progress. Please verify your new email address to continue using all features.",
+                                  btnOkColor: Colors.green,
+                                  btnOkOnPress: () {},
+                                ).show();
+                              } else if (isSuccess) {
+                                AwesomeDialog(
+                                  context: context,
+                                  dialogType: DialogType.success,
+                                  title: "Profile Updated",
+                                  desc:
+                                      "Your profile has been updated successfully.",
+                                  btnOkColor: Colors.green,
+                                  btnOkOnPress: () {},
+                                ).show();
+                              }
+                            }
+                          } catch (e) {
+                            AwesomeDialog(
+                              context: context,
+                              dialogType: DialogType.error,
+                              title: "Update Failed",
+                              desc:
+                                  "An error occurred while updating your profile. Please try again. ${e.toString()}",
+                              btnOkColor: Colors.redAccent,
+                              btnOkOnPress: () {},
+                            ).show();
+                          }
+                        },
+                        backgroundColor: Colors.deepPurple,
+                        text: "Save",
+                        borderRadius: 30,
+                        textColor: Colors.white,
+                      );
+                    },
+                    loading: () => LinearProgressIndicator(),
+                  );
                 },
-                backgroundColor: Colors.deepPurple,
-                text: "Save",
-                borderRadius: 30,
-                textColor: Colors.white,
               ),
             ],
           ),

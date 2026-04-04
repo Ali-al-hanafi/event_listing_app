@@ -90,7 +90,6 @@ class UserRepoImplementation implements UserRepository {
       phone: firebaseUser.phoneNumber ?? "",
     );
 
-    await saveUser(userEntity);
     return isSuccess;
   }
 
@@ -128,7 +127,6 @@ class UserRepoImplementation implements UserRepository {
         gender: "Male",
         phone: firebaseUser.phoneNumber ?? "",
       );
-      await saveUser(userEntity);
     }
 
     return credential.user != null;
@@ -173,6 +171,7 @@ class UserRepoImplementation implements UserRepository {
     if (_firebaseAuth.currentUser != null) {
       try {
         await _firebaseAuth.currentUser!.verifyBeforeUpdateEmail(email);
+        _firebaseAuth.currentUser!.reload();
       } on FirebaseAuthException catch (e) {
         throw Exception("Email Update Failed: ${e.message}");
       }
@@ -187,6 +186,7 @@ class UserRepoImplementation implements UserRepository {
     if (_firebaseAuth.currentUser != null) {
       try {
         await _firebaseAuth.currentUser!.updateDisplayName(name);
+        _firebaseAuth.currentUser!.reload();
       } on FirebaseAuthException catch (e) {
         throw Exception("Name Update Failed: ${e.message}");
       }
@@ -200,13 +200,14 @@ class UserRepoImplementation implements UserRepository {
   Future<bool> updatePassword(String newPassword, String oldPassword) async {
     if (_firebaseAuth.currentUser != null) {
       try {
-        _firebaseAuth.currentUser!.reauthenticateWithCredential(
+        await _firebaseAuth.currentUser!.reauthenticateWithCredential(
           EmailAuthProvider.credential(
             email: _firebaseAuth.currentUser!.email!,
             password: oldPassword,
           ),
         );
         await _firebaseAuth.currentUser!.updatePassword(newPassword);
+        await _firebaseAuth.currentUser!.reload();
       } on FirebaseAuthException catch (e) {
         throw Exception("Password Update Failed: ${e.message}");
       }
@@ -240,6 +241,7 @@ class UserRepoImplementation implements UserRepository {
     if (_firebaseAuth.currentUser != null) {
       try {
         await _firebaseAuth.currentUser!.updatePhotoURL(imagePath);
+        await _firebaseAuth.currentUser!.reload();
       } on FirebaseAuthException catch (e) {
         throw Exception("Profile Picture Update Failed: ${e.message}");
       }

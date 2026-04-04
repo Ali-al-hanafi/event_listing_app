@@ -21,7 +21,7 @@ class UpdateProfile {
       }
       return true;
     } catch (e) {
-      throw Exception("Failed to update profile: $e");
+      rethrow;
     }
   }
 }
