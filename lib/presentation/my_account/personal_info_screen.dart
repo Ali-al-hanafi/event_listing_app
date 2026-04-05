@@ -1,7 +1,6 @@
 import 'dart:io';
-
 import 'package:awesome_dialog/awesome_dialog.dart';
-import 'package:event_listing/presentation/home_and_checkout/service_controllers.dart';
+
 import 'package:event_listing/presentation/login_and_signup/auth_controller.dart';
 import 'package:event_listing/presentation/my_account/account_info_providers.dart';
 import 'package:event_listing/widgets/buttons.dart';
@@ -33,6 +32,18 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
     _currentUser = ref.read(currentUserProvider);
     _nameController.text = _currentUser!.displayName ?? "";
     _emailController.text = _currentUser.email ?? "";
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.listen(profileImagePickerProvider, (previous, next) {
       next.whenOrNull(
         error: (error, stackTrace) {
@@ -63,18 +74,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
         },
       );
     });
-  }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Personal Info"),
@@ -112,11 +112,24 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                                     fit: BoxFit.cover,
                                   ),
                                 )
-                              : null,
+                              : BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.deepPurple,
+                                    width: 1,
+                                  ),
+                                  shape: BoxShape.circle,
+                                  image: DecorationImage(
+                                    image: NetworkImage(
+                                      ref.read(currentUserProvider)?.photoURL ??
+                                          "",
+                                    ),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
                           child: Center(
                             child: IconButton.outlined(
                               onPressed: () async {
-                                await ref
+                                _profilePic = await ref
                                     .read(profileImagePickerProvider.notifier)
                                     .pickProfileImage();
                               },
@@ -217,8 +230,8 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                           try {
                             if (_formKey.currentState!.validate()) {
                               final url = await ref
-                                  .read(imagePickerServiceProviders)
-                                  .uploadProfileImage(_profilePic!);
+                                  .read(profileImagePickerProvider.notifier)
+                                  .uploadProfileImage();
                               final isSuccess = await ref
                                   .read(updateUserDetailsProvider.notifier)
                                   .execute(
@@ -274,8 +287,8 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                           try {
                             if (_formKey.currentState!.validate()) {
                               final url = await ref
-                                  .read(imagePickerServiceProviders)
-                                  .uploadProfileImage(_profilePic!);
+                                  .read(profileImagePickerProvider.notifier)
+                                  .uploadProfileImage();
                               final isSuccess = await ref
                                   .read(updateUserDetailsProvider.notifier)
                                   .execute(

@@ -1,5 +1,4 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
-import 'package:event_listing/presentation/login_and_signup/auth_controller.dart';
 import 'package:event_listing/presentation/my_account/account_info_providers.dart';
 import 'package:event_listing/widgets/buttons.dart';
 import 'package:event_listing/widgets/input_field.dart';

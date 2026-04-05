@@ -84,6 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Consumer(
                   builder: (context, ref, child) {
                     final user = ref.watch(currentUserProvider);
+                    ref.watch(authStateProvider);
                     return CircleAvatar(
                       backgroundImage: user?.photoURL != null
                           ? NetworkImage(user!.photoURL!)

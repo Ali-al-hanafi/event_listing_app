@@ -15,9 +15,9 @@ import 'package:go_router/go_router.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+ 
 final mapBoxApiKey =
-    '';
+    'pk.eyJ1IjoiZjIzYmRvY3MxbTAxMDE5IiwiYSI6ImNtbmtndzBjdzB2cHQycXM5cGYweDJwMDQifQ.sholsL3NOYX9UFtuY7DUeQ';
 final String url =
     "https://images.unsplash.com/photo-1771600093613-75193793d0c8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwzfHx8ZW58MHx8fHx8";
 void main() async {

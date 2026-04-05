@@ -12,29 +12,44 @@ final profileImagePickerProvider =
     });
 
 class ProfileController extends AsyncNotifier<File?> {
-  File? profilePic;
+  File? _profilePic;
   @override
   Future<File?> build() async {
-    state = AsyncValue.data(
-      ref.read(currentUserProvider)?.photoURL != null
-          ? File(ref.read(currentUserProvider)!.photoURL!)
-          : null,
-    );
+    state = _profilePic != null
+        ? AsyncValue.data(_profilePic)
+        : const AsyncValue.data(null);
     return state.value;
   }
 
   Future<File?> pickProfileImage() async {
     state = AsyncValue.loading();
-    profilePic = null;
+    _profilePic = null;
     try {
-      profilePic = await ref
+      _profilePic = await ref
           .read(imagePickerServiceProviders)
           .pickImageFromGallery();
-      state = AsyncValue.data(profilePic);
+      state = AsyncValue.data(_profilePic);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
     return state.value;
+  }
+
+  Future<String?> uploadProfileImage() async {
+    state = const AsyncValue.loading();
+    final String? url;
+    try {
+      url = await ref
+          .read(imagePickerServiceProviders)
+          .uploadProfileImage(_profilePic!);
+      state = AsyncValue.data(_profilePic);
+      if (url != null) {
+        return url;
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+    return null;
   }
 }
 
@@ -57,6 +72,7 @@ class UpdateUserDetails extends AsyncNotifier<void> {
     state = AsyncValue.loading();
     try {
       await ref.read(userUpdateUseCaseProvider).execute(name, imageUrl, email);
+      print(imageUrl);
       state = AsyncValue.data(null);
       return true;
     } catch (e, st) {

@@ -11,7 +11,7 @@ abstract class UserRepository {
   Future<bool> signInWithGoogle();
   Future<bool> updateName(String name);
   Future<bool> updateEmail(String email);
-  Future<bool> updateProfilePicture(String imagePath);
+  Future<void> updateProfilePicture(String imagePath);
   Future<bool> updatePhoneNumber(String phoneNumber);
   Future<bool> deleteAccount();
 

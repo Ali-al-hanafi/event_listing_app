@@ -157,8 +157,8 @@ class UserRepoImplementation implements UserRepository {
     if (_firebaseAuth.currentUser != null) {
       try {
         await _firebaseAuth.currentUser!.delete();
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Account Deletion Failed: ${e.message}");
+      } catch (e) {
+        throw Exception("Account Deletion Failed: ${e}");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -172,8 +172,8 @@ class UserRepoImplementation implements UserRepository {
       try {
         await _firebaseAuth.currentUser!.verifyBeforeUpdateEmail(email);
         _firebaseAuth.currentUser!.reload();
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Email Update Failed: ${e.message}");
+      } catch (e) {
+        throw Exception("Email Update Failed: ${e}");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -187,8 +187,8 @@ class UserRepoImplementation implements UserRepository {
       try {
         await _firebaseAuth.currentUser!.updateDisplayName(name);
         _firebaseAuth.currentUser!.reload();
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Name Update Failed: ${e.message}");
+      } catch (e) {
+        throw Exception("Name Update Failed: ${e}");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -208,8 +208,8 @@ class UserRepoImplementation implements UserRepository {
         );
         await _firebaseAuth.currentUser!.updatePassword(newPassword);
         await _firebaseAuth.currentUser!.reload();
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Password Update Failed: ${e.message}");
+      } catch (e) {
+        throw Exception("Password Update Failed: ${e}");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -227,8 +227,8 @@ class UserRepoImplementation implements UserRepository {
             smsCode: 'smsCode',
           ),
         );
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Phone Number Update Failed: ${e.message}");
+      } catch (e) {
+        throw Exception("Phone Number Update Failed: ${e}");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -237,17 +237,18 @@ class UserRepoImplementation implements UserRepository {
   }
 
   @override
-  Future<bool> updateProfilePicture(String imagePath) async {
-    if (_firebaseAuth.currentUser != null) {
-      try {
-        await _firebaseAuth.currentUser!.updatePhotoURL(imagePath);
-        await _firebaseAuth.currentUser!.reload();
-      } on FirebaseAuthException catch (e) {
-        throw Exception("Profile Picture Update Failed: ${e.message}");
-      }
-    } else {
+  Future<void> updateProfilePicture(String imageUrl) async {
+    final user = _firebaseAuth.currentUser;
+
+    if (user == null) {
       throw Exception("No user is currently signed in.");
     }
-    return true;
+
+    try {
+      await user.updatePhotoURL(imageUrl);
+      await user.reload();
+    } catch (e) {
+      throw Exception("Profile Picture Update Failed: ${e}");
+    }
   }
 }

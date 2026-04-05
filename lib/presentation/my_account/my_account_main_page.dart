@@ -64,6 +64,7 @@ class MyAccountMainPage extends ConsumerWidget {
                         leading: Consumer(
                           builder: (context, ref, child) {
                             final user = ref.watch(currentUserProvider);
+                            ref.watch(authStateProvider);
                             return CircleAvatar(
                               backgroundImage: NetworkImage(user!.photoURL!),
                               child: user.photoURL == null

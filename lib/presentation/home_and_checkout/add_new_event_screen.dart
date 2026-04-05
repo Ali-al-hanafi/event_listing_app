@@ -346,7 +346,9 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
                       selectedTime,
                       "Error: Retry",
                     ),
-                    loading: () => const LinearProgressIndicator(),
+                    loading: () => const CircularProgressIndicator(
+                      constraints: BoxConstraints(maxHeight: 50, maxWidth: 50),
+                    ),
                   );
                 },
               ),
@@ -427,24 +429,25 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
             ).show();
             return;
           }
-          final event = Event(
-            name: _eventTitleController.text,
-            type: _eventType!,
-            category: _eventCategory!,
-            description: _descriptionController.text,
-            date: DateTime(
-              selectedDate!.year,
-              selectedDate.month,
-              selectedDate.day,
-              time!.hour,
-              time.minute,
-            ),
-            price: double.parse(_priceController.text),
-            createdAt: DateTime.now(),
-            userId: user.uid,
-            location: _pickedLocation!,
-          );
+          final Event event;
           try {
+            event = Event(
+              name: _eventTitleController.text,
+              type: _eventType!,
+              category: _eventCategory!,
+              description: _descriptionController.text,
+              date: DateTime(
+                selectedDate!.year,
+                selectedDate.month,
+                selectedDate.day,
+                time!.hour,
+                time.minute,
+              ),
+              price: double.parse(_priceController.text),
+              createdAt: DateTime.now(),
+              userId: user.uid,
+              location: _pickedLocation!,
+            );
             ref.read(eventCreator.notifier).createEvent(event, imageUrl);
           } catch (e) {
             AwesomeDialog(

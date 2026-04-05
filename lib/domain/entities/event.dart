@@ -28,7 +28,7 @@ class Event {
     required this.category,
   }) {
     if (type == EventType.free && price > 0) {
-      throw ArgumentError('Free events cannot have a price greater than 0');
+      throw Exception('Free events cannot have a price greater than 0');
     }
   }
 

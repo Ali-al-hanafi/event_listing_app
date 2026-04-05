@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -55,22 +56,35 @@ class ImagePickerService {
     }
   }
 
-  Future<String?> uploadProfileImage(File file) async {
+  Future<String> uploadProfileImage(File file) async {
     final supabase = Supabase.instance.client;
     final fileName = const Uuid().v4();
     final path = 'profile/$fileName.jpg';
+
     try {
-      await supabase.storage
+      final response = await supabase.storage
           .from('event-images')
           .upload(
             path,
             file,
             fileOptions: const FileOptions(
               contentType: 'image/jpeg',
-              upsert: false,
+              upsert: true, // change this
             ),
           );
+
+      print("Upload response: $response");
+
       final url = supabase.storage.from('event-images').getPublicUrl(path);
+
+      // VERIFY accessibility
+      final res = await http.get(Uri.parse(url));
+      print("HTTP status: ${res.statusCode}");
+
+      if (res.statusCode != 200) {
+        throw Exception("Uploaded but not accessible");
+      }
+
       return url;
     } catch (e) {
       throw Exception('Image Upload Failed: $e');
