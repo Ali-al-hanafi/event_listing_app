@@ -43,9 +43,7 @@ class ProfileController extends AsyncNotifier<File?> {
           .read(imagePickerServiceProviders)
           .uploadProfileImage(_profilePic!);
       state = AsyncValue.data(_profilePic);
-      if (url != null) {
-        return url;
-      }
+      return url;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }

@@ -158,7 +158,7 @@ class UserRepoImplementation implements UserRepository {
       try {
         await _firebaseAuth.currentUser!.delete();
       } catch (e) {
-        throw Exception("Account Deletion Failed: ${e}");
+        throw Exception("Account Deletion Failed: $e");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -173,7 +173,7 @@ class UserRepoImplementation implements UserRepository {
         await _firebaseAuth.currentUser!.verifyBeforeUpdateEmail(email);
         _firebaseAuth.currentUser!.reload();
       } catch (e) {
-        throw Exception("Email Update Failed: ${e}");
+        throw Exception("Email Update Failed: $e");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -188,7 +188,7 @@ class UserRepoImplementation implements UserRepository {
         await _firebaseAuth.currentUser!.updateDisplayName(name);
         _firebaseAuth.currentUser!.reload();
       } catch (e) {
-        throw Exception("Name Update Failed: ${e}");
+        throw Exception("Name Update Failed: $e");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -209,7 +209,7 @@ class UserRepoImplementation implements UserRepository {
         await _firebaseAuth.currentUser!.updatePassword(newPassword);
         await _firebaseAuth.currentUser!.reload();
       } catch (e) {
-        throw Exception("Password Update Failed: ${e}");
+        throw Exception("Password Update Failed: $e");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -228,7 +228,7 @@ class UserRepoImplementation implements UserRepository {
           ),
         );
       } catch (e) {
-        throw Exception("Phone Number Update Failed: ${e}");
+        throw Exception("Phone Number Update Failed: $e");
       }
     } else {
       throw Exception("No user is currently signed in.");
@@ -248,7 +248,7 @@ class UserRepoImplementation implements UserRepository {
       await user.updatePhotoURL(imageUrl);
       await user.reload();
     } catch (e) {
-      throw Exception("Profile Picture Update Failed: ${e}");
+      throw Exception("Profile Picture Update Failed: $e");
     }
   }
 }
