@@ -95,7 +95,11 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
             animType: AnimType.scale,
             btnOkColor: Colors.green,
             dialogType: DialogType.success,
-            btnOkOnPress: () {},
+            btnOkOnPress: () {
+              _eventTitleController.clear();
+              _descriptionController.clear();
+              _priceController.clear();
+            },
             title: "Success",
             desc: "Event Created Successfully",
           ).show();
@@ -152,6 +156,11 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
                   },
                 ),
               ),
+              SizedBox(height: 10),
+              const Text(
+                "Preferred Image Size: 1:1 aspect ratio & Max size: 5MB",
+                style: TextStyle(fontSize: 10),
+              ),
               SizedBox(height: 24),
               InputField(
                 controller: _eventTitleController,
@@ -172,6 +181,25 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
                   }
                   return null;
                 },
+              ),
+
+              SizedBox(height: 20),
+              CustomDropDown<EventType>(
+                onChanged: (value) {
+                  _eventType = value;
+                },
+                initialValue: _eventType,
+                labelText: "Event Type",
+                borderRadius: 30,
+                dropDownItems: _eventTypeOptions.map((eventType) {
+                  return DropdownMenuItem(
+                    value: eventType.value,
+                    child: Text(
+                      eventType.value!.name.characters.first.toUpperCase() +
+                          eventType.value!.name.characters.skip(1).toString(),
+                    ),
+                  );
+                }).toList(),
               ),
               SizedBox(height: 20),
               InputField(
@@ -276,24 +304,7 @@ class _AddNewEventScreenState extends ConsumerState<AddNewEventScreen> {
                   }
                 },
               ),
-              SizedBox(height: 20),
-              CustomDropDown<EventType>(
-                onChanged: (value) {
-                  _eventType = value;
-                },
-                initialValue: _eventType,
-                labelText: "Event Type",
-                borderRadius: 30,
-                dropDownItems: _eventTypeOptions.map((eventType) {
-                  return DropdownMenuItem(
-                    value: eventType.value,
-                    child: Text(
-                      eventType.value!.name.characters.first.toUpperCase() +
-                          eventType.value!.name.characters.skip(1).toString(),
-                    ),
-                  );
-                }).toList(),
-              ),
+
               SizedBox(height: 20),
               CustomDropDown<EventCategory>(
                 onChanged: (value) {

@@ -1,3 +1,4 @@
+import 'package:event_listing/domain/entities/event_type.dart';
 import 'package:event_listing/widgets/date_card.dart';
 import 'package:flutter/material.dart';
 
@@ -9,23 +10,27 @@ class Post extends StatelessWidget {
     this.eventTitle = "Event Title",
     this.eventLocation = "Event Location",
     this.eventTime = "Event Time",
-    this.numberOfSeats = 100,
-    this.cardElevation = 1.0,
+    this.eventTypeOrFee = "Free",
+    this.cardElevation = 0.5,
+    this.eventMonth = "Jan",
+    this.eventDay = "01",
   });
 
   final ImageProvider? backgroundImage;
   final double postWidth;
-  final int numberOfSeats;
+  final String eventTypeOrFee;
   final String eventTitle;
   final String eventLocation;
   final String eventTime;
+  final String eventMonth;
+  final String eventDay;
   final double cardElevation;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: cardElevation,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: postWidth,
@@ -34,12 +39,12 @@ class Post extends StatelessWidget {
           children: [
             if (backgroundImage != null)
               AspectRatio(
-                aspectRatio: 16 / 9,
+                aspectRatio: 1,
                 child: Container(
                   decoration: BoxDecoration(
                     image: DecorationImage(
                       image: backgroundImage!,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                     ),
                   ),
                   child: Column(
@@ -48,7 +53,12 @@ class Post extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(15.0),
-                        child: DateCard(dateCardHeight: 48, dateCardWidth: 48),
+                        child: DateCard(
+                          dateCardHeight: 48,
+                          dateCardWidth: 48,
+                          day: eventDay,
+                          month: eventMonth,
+                        ),
                       ),
                     ],
                   ),
@@ -97,13 +107,13 @@ class Post extends StatelessWidget {
                   Column(
                     children: [
                       const Icon(
-                        Icons.event_seat_outlined,
+                        Icons.payments_sharp,
                         color: Colors.deepPurple,
                         size: 28,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        numberOfSeats.toString(),
+                        eventTypeOrFee,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

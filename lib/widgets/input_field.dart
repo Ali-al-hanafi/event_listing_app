@@ -62,13 +62,15 @@ class InputField extends StatelessWidget {
       child: TextFormField(
         initialValue: initialValue,
         spellCheckConfiguration: spellCheckConfiguration,
+
         controller: controller,
         onChanged: onChanged,
+        onTapOutside: (event) => FocusScope.of(context).unfocus(),
         validator: validator,
         keyboardType: keyboardType,
         obscureText: obscureText && !isMultiline,
         style: TextStyle(color: inputTextColor),
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUnfocus,
         decoration: InputDecoration(
           labelText: labelText,
           labelStyle: TextStyle(color: labelTextColor),

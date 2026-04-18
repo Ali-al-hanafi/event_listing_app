@@ -36,9 +36,9 @@ class EventModel {
   factory EventModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return EventModel(
-      id: data[doc.id],
+      id: doc.id,
       location: data['location'] != null
-          ? Map<String, double>.from(data['location'])
+          ? Map<String, dynamic>.from(data['location'])
           : null,
       name: data['name'],
       description: data['description'],

@@ -1,25 +1,77 @@
+import 'package:event_listing/presentation/home_and_checkout/service_controllers.dart';
 import 'package:event_listing/widgets/buttons.dart';
 import 'package:event_listing/widgets/navbar.dart';
 import 'package:event_listing/widgets/pricing_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:event_listing/widgets/post.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class EventDetail extends StatefulWidget {
-  const EventDetail({super.key});
+class EventDetail extends ConsumerStatefulWidget {
+  EventDetail({super.key, required this.eventId});
   static const String title = "/eventDetail";
+  String eventId; // This should be passed as a parameter
 
   @override
-  State<EventDetail> createState() => _EventDetailState();
+  ConsumerState<EventDetail> createState() => _EventDetailState();
 }
 
-class _EventDetailState extends State<EventDetail> {
+class _EventDetailState extends ConsumerState<EventDetail> {
   final int _selectedIndex = 0;
   ImageProvider? profilePic;
+
+  @override
+  Widget build(BuildContext context) {
+    final event = GoRouterState.of(context).extra;
+    final eventId = GoRouterState.of(context).pathParameters['id']!;
+
+    final asyncState = ref.watch(getEventsUseCaseProvider);
+    ref.read(getEventsUseCaseProvider.notifier).getEventById(eventId);
+
+    asyncState.when(
+      data: (val) async {
+        return Detail(
+          profilePic: NetworkImage(val.first.imageUrl!),
+          postImageUrl: val.first.imageUrl!,
+          eventTitle: val.first.name,
+          eventTime: val.first.date.microsecondsSinceEpoch.toString(),
+          eventLocation: val.first.location.address,
+        );
+      },
+      error: (e, st) {
+        return Center(child: Text("Error: $e"));
+      },
+      loading: () {
+        return const Center(child: CircularProgressIndicator());
+      },
+    );
+    return SizedBox.shrink();
+  }
+}
+
+class Detail extends StatefulWidget {
+  const Detail({
+    super.key,
+    required this.profilePic,
+    required this.postImageUrl,
+    required this.eventTitle,
+    required this.eventLocation,
+    required this.eventTime,
+  });
+  final ImageProvider? profilePic;
+  final String postImageUrl;
+  final String eventTitle;
+  final String eventLocation;
+  final String eventTime;
+  final int _selectedIndex = 0;
+  @override
+  State<Detail> createState() => _DetailState();
+}
+
+class _DetailState extends State<Detail> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Event Details'),
@@ -41,34 +93,10 @@ class _EventDetailState extends State<EventDetail> {
               child: Post(
                 cardElevation: 0.0,
                 postWidth: double.infinity,
-                backgroundImage: NetworkImage(
-                  'https://images.unsplash.com/photo-1771600093613-75193793d0c8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwzfHx8ZW58MHx8fHx8',
-                ),
-                eventTitle: "Event Title ",
-                eventLocation: "Event Location ",
-                eventTime: "Event Time ",
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: const Color.fromARGB(255, 155, 146, 146),
-                    width: 0.2,
-                  ),
-                ),
-                child: ListTile(
-                  title: Text("Ali Hassan Abbasi"),
-                  subtitle: Text("Event Organizer"),
-
-                  leading: profilePic == null
-                      ? CircleAvatar(child: Icon(Icons.person))
-                      : CircleAvatar(backgroundImage: profilePic),
-                ),
+                backgroundImage: NetworkImage(widget.postImageUrl),
+                eventTitle: widget.eventTitle,
+                eventLocation: widget.eventLocation,
+                eventTime: widget.eventTime,
               ),
             ),
 
@@ -77,7 +105,7 @@ class _EventDetailState extends State<EventDetail> {
 
             Builder(
               builder: (context) {
-                if (_selectedIndex == 0) {
+                if (widget._selectedIndex == 0) {
                   return Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: const Text(

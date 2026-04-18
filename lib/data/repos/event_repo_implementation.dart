@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:event_listing/data/data_sources/event_remote_data_source.dart';
 import 'package:event_listing/data/models/event_model.dart';
 import 'package:event_listing/domain/entities/event.dart';
@@ -19,12 +20,18 @@ class EventRepoImplementation implements EventRepository {
   }
 
   @override
-  Stream<List<Event>> getAllEvents({int limit = 20}) {
-    return _remoteDataSource.getEvents(limit: limit).map((models) {
-      return models.map((model) {
-        return model.toEntity();
-      }).toList();
-    });
+  Future<(List<Event>, dynamic)> getAllEvents({
+    int limit = 20,
+    dynamic lastDoc,
+  }) async {
+    final (models, newLastDoc) = await _remoteDataSource.getEventsPage(
+      limit: limit,
+      lastDoc: lastDoc,
+    );
+
+    final events = models.map((m) => m.toEntity()).toList();
+
+    return (events, newLastDoc); //
   }
 
   @override
@@ -39,5 +46,12 @@ class EventRepoImplementation implements EventRepository {
   @override
   Future<void> updateEvent(Event event) async {
     await _remoteDataSource.updateEvent(EventModel.fromEntity(event));
+  }
+
+  @override
+  Future<Event> getEventById(String eventId) {
+    return _remoteDataSource
+        .getEventById(eventId: eventId)
+        .then((model) => model.toEntity());
   }
 }

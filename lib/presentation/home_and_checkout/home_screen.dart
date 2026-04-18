@@ -1,7 +1,9 @@
-import 'package:event_listing/main.dart';
+import 'package:event_listing/domain/entities/event_type.dart';
 import 'package:event_listing/presentation/home_and_checkout/event_detail.dart';
+
 import 'package:event_listing/presentation/home_and_checkout/filters_page.dart';
 import 'package:event_listing/presentation/home_and_checkout/add_new_event_screen.dart';
+import 'package:event_listing/presentation/home_and_checkout/service_controllers.dart';
 import 'package:event_listing/presentation/login_and_signup/auth_controller.dart';
 import 'package:event_listing/presentation/my_account/my_account_main_page.dart';
 import 'package:flutter/material.dart';
@@ -10,16 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({
-    super.key,
-    this.name = "Ali Hassan Abbasi",
-    this.profileImage = const NetworkImage(
-      "https://images.unsplash.com/photo-1771600093613-75193793d0c8?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHwzfHx8ZW58MHx8fHx8",
-    ),
-  });
+  const HomeScreen({super.key});
   static const String title = "/home";
-  final String name;
-  final ImageProvider? profileImage;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -29,16 +23,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isBarVisible = true;
   int _selectedIndex = 0;
-  @override
+  List<String> months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(() {
       final offset = _scrollController.offset;
-
-      if (offset > 50 && _isBarVisible) {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        // Near bottom → load more
+        ref.read(getEventsUseCaseProvider.notifier).loadMore();
+      }
+      if (offset > 100 && _isBarVisible) {
         setState(() => _isBarVisible = false);
-      } else if (offset <= 50 && !_isBarVisible) {
+      } else if (offset <= 100 && !_isBarVisible) {
         setState(() => _isBarVisible = true);
       }
     });
@@ -107,7 +118,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 SizedBox(height: _isBarVisible ? size.height * 0.01 : 0.0),
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
+                  duration: const Duration(milliseconds: 100),
                   curve: Curves.easeInOut,
                   height: _isBarVisible ? size.height * 0.15 : 0,
                   child: SingleChildScrollView(
@@ -140,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         Padding(
                           padding: EdgeInsets.only(left: size.width * 0.03),
                           child: Text(
-                            "Upcoming Events",
+                            "Upcoming Events: ",
                             style: TextStyle(
                               fontSize: size.height * 0.03,
                               fontWeight: FontWeight.bold,
@@ -154,24 +165,87 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                 SizedBox(height: _isBarVisible ? size.height * 0.008 : 0),
                 Expanded(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    itemCount: 5,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: GestureDetector(
-                          onTap: () {
-                            context.push(EventDetail.title);
-                          },
-                          child: Post(
-                            postWidth: double.infinity,
-                            backgroundImage: NetworkImage(url),
-                            eventTitle: "Event Title $index",
-                            eventLocation: "Event Location $index",
-                            eventTime: "Event Time $index",
-                          ),
-                        ),
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final eventsAsync = ref.watch(getEventsUseCaseProvider);
+
+                      return eventsAsync.when(
+                        data: (events) {
+                          if (events.isEmpty) {
+                            return Center(
+                              child: Text(
+                                "No events found. Try adjusting your filters or check back later.",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                          }
+                          return RefreshIndicator(
+                            onRefresh: () {
+                              return ref
+                                  .read(getEventsUseCaseProvider.notifier)
+                                  .refresh();
+                            },
+                            child: ListView.builder(
+                              controller: _scrollController,
+                              itemCount: events.length + 1,
+
+                              itemBuilder: (context, index) {
+                                if (index == events.length) {
+                                  // Show loading indicator at the end
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                    child: Center(
+                                      child:
+                                          ref
+                                              .watch(getEventsUseCaseProvider)
+                                              .isLoading
+                                          ? CircularProgressIndicator()
+                                          : SizedBox.shrink(),
+                                    ),
+                                  );
+                                }
+                                final event = events[index];
+                                int hour = event.date.hour;
+                                String amPm = hour >= 12 ? 'PM' : 'AM';
+                                hour = hour % 12;
+                                hour = hour == 0 ? 12 : hour;
+                                return GestureDetector(
+                                  onTap: () {
+                                    // context.push(
+                                    //   "${EventDetail.title}/${event.id}",
+                                    //   extra: event,
+                                    // );
+                                  },
+                                  child: Post(
+                                    postWidth: double.infinity,
+                                    backgroundImage: NetworkImage(
+                                      event.imageUrl!,
+                                    ),
+                                    eventTitle: event.name,
+                                    eventLocation: event.location.address,
+                                    eventDay: event.date.day.toString(),
+                                    eventMonth: months[event.date.month - 1],
+                                    eventTime:
+                                        "${(hour).toString().padLeft(2, '0')}:${event.date.minute.toString().padLeft(2, '0')} $amPm",
+                                    eventTypeOrFee: event.type == EventType.free
+                                        ? "Free"
+                                        : "${event.price.toString()} PKR",
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        loading: () =>
+                            Center(child: CircularProgressIndicator()),
+                        error: (e, st) =>
+                            Center(child: Text("Error loading events $e")),
                       );
                     },
                   ),

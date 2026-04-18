@@ -11,6 +11,7 @@ import 'package:event_listing/domain/repositories/event_repository.dart';
 import 'package:event_listing/domain/repositories/location_repository.dart';
 import 'package:event_listing/domain/use_cases/create_event.dart';
 import 'package:event_listing/domain/use_cases/get_current_location.dart';
+import 'package:event_listing/domain/use_cases/get_events.dart';
 import 'package:event_listing/services/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -210,5 +211,115 @@ class LocationState {
       location: location ?? this.location,
       error: error,
     );
+  }
+}
+
+final getEventsUseCaseProvider =
+    AsyncNotifierProvider<EventRetreiver, List<Event>>(EventRetreiver.new);
+
+class EventRetreiver extends AsyncNotifier<List<Event>> {
+  late final GetEvents _getEvents;
+
+  final List<Event> _events = [];
+  dynamic _lastDoc;
+
+  bool _hasMore = true;
+  bool _loading = false;
+
+  @override
+  Future<List<Event>> build() async {
+    _getEvents = GetEvents(ref.read(eventRepositoryProvider));
+
+    _events.clear();
+    _lastDoc = null;
+    _hasMore = true;
+
+    final (events, lastDoc) = await _getEvents.execute(limit: 20);
+
+    _events.addAll(events);
+    _lastDoc = lastDoc;
+
+    return _events;
+  }
+
+  Future<void> loadMore() async {
+    if (_loading || !_hasMore) return;
+
+    _loading = true;
+
+    try {
+      final (newEvents, newLastDoc) = await _getEvents.execute(
+        limit: 20,
+        lastDoc: _lastDoc,
+      );
+
+      if (newEvents.isEmpty) {
+        _hasMore = false;
+      } else {
+        final existingIds = _events.map((e) => e.id).toSet();
+
+        _events.addAll(newEvents.where((e) => !existingIds.contains(e.id)));
+
+        _lastDoc = newLastDoc;
+      }
+
+      state = AsyncData(List.unmodifiable(_events));
+    } finally {
+      _loading = false;
+    }
+  }
+
+  Future<void> refresh() async {
+    _events.clear();
+    _lastDoc = null;
+    _hasMore = true;
+
+    state = const AsyncLoading();
+
+    try {
+      final (events, lastDoc) = await _getEvents.execute(limit: 20);
+
+      _events.addAll(events);
+      _lastDoc = lastDoc;
+
+      state = AsyncData(List.unmodifiable(_events));
+    } catch (e, st) {
+      state = AsyncError(e, st);
+    }
+  }
+
+  Future<void> retry() async {
+    await refresh();
+  }
+
+  Future<void> getEventById(String eventId) async {
+    state = const AsyncLoading();
+    try {
+      final event = await ref
+          .read(eventRepositoryProvider)
+          .getEventById(eventId);
+      state = AsyncData([event]);
+    } catch (e, st) {
+      state = AsyncError(e, st);
+    }
+  }
+}
+
+final tabControllerProvider = NotifierProvider<TabController, int>(
+  () => TabController(),
+);
+
+class TabController extends Notifier<int> {
+  void incrementSelectedIndex() {
+    state++;
+  }
+
+  void decrementSelectedIndex() {
+    state--;
+  }
+
+  @override
+  int build() {
+    return 0;
   }
 }
